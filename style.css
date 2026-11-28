@@ -1,0 +1,83 @@
+/* Estilos base y utilidades de diseño editorial */
+body {
+    background-color: #EEF2F1;
+    color: #0D0D0D;
+    overflow-x: hidden;
+}
+
+/* Fondo Hero dominado por el verde #6D8C89 */
+.hero-bg {
+    background: #6D8C89;
+    background: linear-gradient(180deg, #6D8C89 0%, #4E6B68 65%, #0D0D0D 100%);
+    position: relative;
+}
+
+/* Glassmorphism sutil para barra de navegación y tarjetas */
+.glass-nav {
+    background: rgba(238, 242, 241, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(109, 140, 137, 0.25);
+}
+
+.glass-nav-top {
+    background: rgba(109, 140, 137, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+/* Animaciones al hacer scroll (Intersection Observer) */
+.reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: all 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Efecto hover elegante en previsualización de mapas */
+.map-preview-container {
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s ease;
+}
+
+.map-preview-container:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 25px 50px -12px rgba(13, 13, 13, 0.22);
+}
+
+/* Scrollbar estilizada para pestañas en móvil */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Animación de notificación Toast */
+@keyframes slideInToast {
+    from {
+        transform: translateY(100%) scale(0.95);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+}
+
+.toast-enter {
+    animation: slideInToast 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Logo SNU */
+.snu-logo-img {
+    object-fit: cover;
+    background-color: #EDE8D0;
+    border: 2px solid rgba(217, 173, 43, 0.55);
+}
