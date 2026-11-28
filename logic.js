@@ -60,7 +60,7 @@ const MAPS_DATA = [
         id: 'mapa-01-mdpa-1',
         code: 'MDPA-1',
         filename: 'MAPA DE DIVISIÓN POLITICA ADMINISTRATIVA DEL MUNICIPIO DE MANAGUA - MDPA-1',
-        imagePath: 'Mapa_27112026/MAPA DE DIVISIÓN POLITICA ADMINISTRATIVA DEL MUNICIPIO DE MANAGUA - MDPA-1.jpeg',
+        imagePath: 'Division Politco Administrativo del Municipio de Managua MDPA-1.png',
         category: 'Ordenamiento Territorial',
         title: 'Mapa de División Política Administrativa del Municipio de Managua',
         subtitle: 'Delimitación oficial de los distritos urbanos, límites municipales y circunscripciones administrativas.',
