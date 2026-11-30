@@ -21,27 +21,27 @@
                         display: ['Plus Jakarta Sans', 'sans-serif'],
                     },
                     colors: {
-                            alma: {
-                                950: '#0D0D0D',
-                                900: '#4E6B68',
-                                800: '#63666D',
-                                700: '#6D8C89',
-                                600: '#6D8C89',
-                                500: '#6D8C89',
-                                100: '#DCE4E3',
-                                50:  '#EEF2F1',
-                            },
-                            gold: {
-                                500: '#D9AD2B',
-                                400: '#F2E205',
-                                100: '#FDF9D6',
-                            }
+                        alma: {
+                            950: '#0D0D0D',
+                            900: '#4E6B68',
+                            800: '#63666D',
+                            700: '#6D8C89',
+                            600: '#6D8C89',
+                            500: '#6D8C89',
+                            100: '#DCE4E3',
+                            50:  '#EEF2F1',
                         },
-                        boxShadow: {
-                            'soft': '0 10px 40px -10px rgba(109, 140, 137, 0.18)',
-                            'card': '0 4px 24px -4px rgba(109, 140, 137, 0.15)',
-                            'elevated': '0 20px 50px -12px rgba(13, 13, 13, 0.25)',
+                        gold: {
+                            500: '#D9AD2B',
+                            400: '#F2E205',
+                            100: '#FDF9D6',
                         }
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 40px -10px rgba(109, 140, 137, 0.18)',
+                        'card': '0 4px 24px -4px rgba(109, 140, 137, 0.15)',
+                        'elevated': '0 20px 50px -12px rgba(13, 13, 13, 0.25)',
+                    }
                 }
             }
         }
@@ -49,9 +49,6 @@
 
     <!-- Iconos Lucide -->
     <script src="https://unpkg.com/lucide@latest"></script>
-
-    <!-- Chart.js para gráficos dinámicos de los 6 libros -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <!-- Estilos personalizados -->
     <link rel="stylesheet" href="style.css">
@@ -67,7 +64,6 @@
                 <!-- Identidad Institucional -->
                 <a href="#inicio" class="flex items-center gap-3.5 group">
                     <div id="nav-logo-box" class="w-11 h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center transition-colors duration-300 group-hover:bg-gold-500 group-hover:border-gold-400">
-                        <img src="SNU.ico" alt="Logo Sistema Normativo Urbanístico - SNU" class="w-full h-full snu-logo-img">
                         <svg class="w-6 h-6 text-gold-400 group-hover:text-white transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M3 21h18M5 21V7l8-4 6 4v14M9 21v-6h6v6M9 9h.01M15 9h.01M9 13h.01M15 13h.01" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
@@ -86,9 +82,10 @@
                 <nav class="hidden md:flex items-center gap-1 lg:gap-2">
                     <a href="#inicio" class="nav-link px-4 py-2 rounded-lg text-sm font-medium transition-colors hover:bg-white/10">Inicio</a>
                     <a href="#cartografia" class="nav-link px-4 py-2 rounded-lg text-sm font-medium transition-colors hover:bg-white/10">Cartografía JPEG</a>
-                    <a href="#libros-matrices" class="nav-link px-4 py-2 rounded-lg text-sm font-medium transition-colors hover:bg-white/10">Libros y Matrices</a>
+                    <a href="#libros-matrices" class="nav-link px-4 py-2 rounded-lg text-sm font-medium transition-colors hover:bg-white/10">Libros Normativos</a>
                     <a href="#libros-matrices" class="ml-3 px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-alma-950 font-display font-semibold text-xs uppercase tracking-wider shadow-md transition-all flex items-center gap-2">
                         <i data-lucide="book-open-check" class="w-4 h-4"></i>
+                        <span>Consulta Técnica</span>
                     </a>
                 </nav>
 
@@ -103,12 +100,12 @@
         <div id="mobile-menu" class="hidden md:hidden bg-alma-950/95 backdrop-blur-xl border-b border-white/10 px-4 pt-2 pb-6 space-y-2 text-white">
             <a href="#inicio" class="mobile-link block px-4 py-3 rounded-xl text-sm font-medium hover:bg-white/10">Inicio</a>
             <a href="#cartografia" class="mobile-link block px-4 py-3 rounded-xl text-sm font-medium hover:bg-white/10">Cartografía Oficial (JPEG)</a>
-            <a href="#libros-matrices" class="mobile-link block px-4 py-3 rounded-xl text-sm font-medium hover:bg-white/10">Libros, Matrices y Gráficos</a>
+            <a href="#libros-matrices" class="mobile-link block px-4 py-3 rounded-xl text-sm font-medium hover:bg-white/10">Los 6 Libros Normativos</a>
         </div>
     </header>
 
     <!-- =====================================================================
-         SECCIÓN HERO: SISTEMA NORMATIVO URBANÍSTICO (FONDO VERDE + RESEÑA)
+         SECCIÓN HERO: SISTEMA NORMATIVO URBANÍSTICO
          ===================================================================== -->
     <section id="inicio" class="hero-bg text-white pt-32 pb-24 lg:pt-40 lg:pb-32 overflow-hidden">
         <!-- Malla Topográfica y Urbanística SVG de Fondo -->
@@ -161,7 +158,6 @@
                 </div>
 
                 <div class="flex flex-row flex-wrap items-center gap-3.5 mb-14">
-
                     <button id="download-snu-btn" type="button" class="px-5 py-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-alma-950 font-display font-extrabold text-sm shadow-lg transition-all flex items-center gap-2.5 cursor-pointer">
                         <i data-lucide="file-down" class="w-4 h-4 text-alma-950"></i>
                         <span>Descargar Sistema Normativo</span>
@@ -173,40 +169,42 @@
                         <i data-lucide="arrow-down-right" class="w-4 h-4 text-alma-700 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5"></i>
                     </a>
 
-                    <<a href="#libros-matrices" class="px-6 py-3.5 rounded-xl bg-alma-800/80 hover:bg-alma-700 text-white border border-white/20 font-display font-semibold text-sm transition-all flex items-center gap-2.5">
+                    <a href="#libros-matrices" class="px-6 py-3.5 rounded-xl bg-alma-800/80 hover:bg-alma-700 text-white border border-white/20 font-display font-semibold text-sm transition-all flex items-center gap-2.5">
                         <i data-lucide="layers" class="w-4 h-4 text-gold-400"></i>
-                        <span>Consultar 6 Libro</span>
+                        <span>Consultar 6 Libros</span>
                     </a>
-
-            <!-- Indicadores Clave Rápidos -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 pt-6 border-t border-white/15">
-                <div class="flex items-center gap-4 p-4 rounded-2xl bg-white/[0.04] border border-white/10">
-                    <div class="w-12 h-12 rounded-xl bg-gold-500/20 border border-gold-400/30 flex items-center justify-center text-gold-400 shrink-0">
-                        <i data-lucide="book-marked" class="w-6 h-6"></i>
-                    </div>
-                    <div>
-                        <div class="font-display font-bold text-xl sm:text-2xl text-white">6 Libros Normativos</div>
-                        <div class="text-xs sm:text-sm text-emerald-200/80">Regulación integral del territorio</div>
-                    </div>
                 </div>
 
-                <div class="flex items-center gap-4 p-4 rounded-2xl bg-white/[0.04] border border-white/10">
-                    <div class="w-12 h-12 rounded-xl bg-emerald-400/20 border border-emerald-300/30 flex items-center justify-center text-emerald-300 shrink-0">
-                        <i data-lucide="map-pinned" class="w-6 h-6"></i>
+                <!-- Indicadores Clave Rápidos -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 pt-6 border-t border-white/15">
+                    <div class="flex items-center gap-4 p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+                        <div class="w-12 h-12 rounded-xl bg-gold-500/20 border border-gold-400/30 flex items-center justify-center text-gold-400 shrink-0">
+                            <i data-lucide="book-marked" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-xl sm:text-2xl text-white">6 Libros Normativos</div>
+                            <div class="text-xs sm:text-sm text-emerald-200/80">Regulación integral del territorio</div>
+                        </div>
                     </div>
-                    <div>
-                        <div class="font-display font-bold text-xl sm:text-2xl text-white">Cartografía Oficial JPEG</div>
-                        <div class="text-xs sm:text-sm text-emerald-200/80">Vista preliminar y descarga directa</div>
-                    </div>
-                </div>
 
-                <div class="flex items-center gap-4 p-4 rounded-2xl bg-white/[0.04] border border-white/10">
-                    <div class="w-12 h-12 rounded-xl bg-teal-400/20 border border-teal-300/30 flex items-center justify-center text-teal-300 shrink-0">
-                        <i data-lucide="table-properties" class="w-6 h-6"></i>
+                    <div class="flex items-center gap-4 p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-400/20 border border-emerald-300/30 flex items-center justify-center text-emerald-300 shrink-0">
+                            <i data-lucide="map-pinned" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-xl sm:text-2xl text-white">Cartografía Oficial JPEG</div>
+                            <div class="text-xs sm:text-sm text-emerald-200/80">Vista preliminar y descarga directa</div>
+                        </div>
                     </div>
-                    <div>
-                        <div class="font-display font-bold text-xl sm:text-2xl text-white">Matrices y Tablas</div>
-                        <div class="text-xs sm:text-sm text-emerald-200/80">Indicadores y gráficos técnicos</div>
+
+                    <div class="flex items-center gap-4 p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+                        <div class="w-12 h-12 rounded-xl bg-teal-400/20 border border-teal-300/30 flex items-center justify-center text-teal-300 shrink-0">
+                            <i data-lucide="table-properties" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-xl sm:text-2xl text-white">Documentación Digital</div>
+                            <div class="text-xs sm:text-sm text-emerald-200/80">Consulta y descarga en Drive</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -227,7 +225,7 @@
                     Cartografía Oficial en Formato <span class="text-alma-700">JPEG</span>
                 </h2>
                 <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
-                    Explore los planos normativos del municipio de Managua. Cada lámina cuenta con vista preliminar interactiva de alta definición y descarga directa en archivo <code class="px-1.5 py-0.5 rounded bg-slate-100 text-alma-800 font-mono text-sm">.jpg</code>.
+                    Explore los planos normativos del municipio de Managua. Cada lámina cuenta con vista preliminar interactiva de alta definición y descarga directa en archivo <code class="px-1.5 py-0.5 rounded bg-slate-100 text-alma-800 font-mono text-sm">.jpeg</code>.
                 </p>
             </div>
 
@@ -235,31 +233,22 @@
         </div>
     </section>
 
-    <!-- =====================================================================
-         SECCIÓN 2: DOCUMENTACIÓN TÉCNICA POR LIBRO (6 LIBROS)
+   <!-- =====================================================================
+         SECCIÓN 2: LOS 6 LIBROS DEL SISTEMA NORMATIVO (PORTADA + INFO + DRIVE)
          ===================================================================== -->
-    <section id="libros-matrices" class="py-20 lg:py-28 bg-slate-50 border-t border-slate-200/80 relative">
+    <section id="libros-matrices" class="py-20 lg:py-28 bg-alma-100/75 border-t border-alma-700/30 relative">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 reveal">
-                <div class="max-w-2xl">
-                    <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold-100 text-amber-800 font-semibold text-xs uppercase tracking-wider mb-4">
-                        <i data-lucide="library" class="w-3.5 h-3.5"></i>
-                        Compendio Técnico Normativo
-                    </span>
-                    <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900 tracking-tight mb-3">
-                        Matrices, Tablas y Gráficos por <span class="text-alma-700">Libro Normativo</span>
-                    </h2>
-                    <p class="text-slate-600 text-base leading-relaxed">
-                        Seleccione cualquiera de los <strong>6 Libros</strong> del Sistema Normativo Urbanístico para inspeccionar y descargar sus matrices regulatorias, tablas de parámetros urbanísticos y gráficos estadísticos.
-                    </p>
-                </div>
-
-                <div class="shrink-0">
-                    <button id="download-book-compendium-btn" class="px-5 py-3 rounded-xl bg-alma-900 hover:bg-alma-800 text-white font-display font-semibold text-sm shadow-md transition-all flex items-center gap-2.5">
-                        <i data-lucide="file-down" class="w-4 h-4 text-gold-400"></i>
-                        <span id="compendium-btn-label">Descargar Compendio Libro I</span>
-                    </button>
-                </div>
+            <div class="max-w-3xl mb-12 reveal">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold-100 text-alma-950 font-semibold text-xs uppercase tracking-wider mb-4 border border-gold-500/40">
+                    <i data-lucide="library" class="w-3.5 h-3.5 text-gold-500"></i>
+                    Compendio Técnico Normativo
+                </span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-alma-950 tracking-tight mb-3">
+                    Libros del <span class="text-alma-700">Sistema Normativo Urbanístico</span>
+                </h2>
+                <p class="text-alma-800 text-base leading-relaxed">
+                    Seleccione cualquiera de los <strong>6 Libros</strong> oficiales para visualizar su portada, consultar el alcance de su contenido técnico y acceder a su carpeta oficial de descarga en Google Drive.
+                </p>
             </div>
 
             <!-- Selector de Pestañas (6 Libros) -->
@@ -267,121 +256,74 @@
                 <div id="books-tabs" role="tablist" aria-label="Libros del Sistema Normativo Urbanístico" class="flex lg:grid lg:grid-cols-6 gap-2.5 overflow-x-auto no-scrollbar pb-2"></div>
             </div>
 
-            <!-- Panel Principal del Libro Seleccionado -->
-            <div id="book-content-panel" class="bg-white rounded-3xl border border-slate-200/90 shadow-soft p-6 sm:p-8 lg:p-10 transition-all duration-300 reveal">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-8 mb-8 border-b border-slate-100">
-                    <div>
-                        <div class="flex items-center gap-3 mb-2">
-                            <span id="active-book-badge" class="px-3 py-1 rounded-lg bg-alma-900 text-gold-400 font-display font-bold text-xs uppercase tracking-wider">
-                                LIBRO I
+            <!-- Panel Principal del Libro Seleccionado (Portada Horizontal Sin Cortes + Información + Botón Drive) -->
+            <div id="book-content-panel" class="bg-white rounded-3xl border border-alma-700/30 shadow-soft p-6 sm:p-8 lg:p-10 transition-all duration-300 reveal">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+
+                    <!-- Columna Izquierda: Portada Horizontal del Libro (Sin Recortes) -->
+                    <div class="lg:col-span-6 flex justify-center">
+                        <div class="w-full max-w-xl rounded-2xl overflow-hidden border-2 border-alma-700/30 bg-alma-50 shadow-elevated group">
+                            <div class="px-4 py-2.5 bg-alma-950 text-white flex items-center justify-between text-xs">
+                                <span id="active-book-cover-label" class="font-mono text-gold-400 font-bold">PORTADA OFICIAL • LIBRO 1</span>
+                                <span class="px-2 py-0.5 rounded bg-white/10 text-white/90 font-mono text-[11px]">JPG • 4:3</span>
+                            </div>
+                            <div class="relative bg-alma-100 aspect-[4/3] w-full flex items-center justify-center overflow-hidden">
+                                <img id="active-book-cover" src="" alt="Portada del Libro Normativo" class="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.02]">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Columna Derecha: Información del Libro y Enlace Único a Drive -->
+                    <div class="lg:col-span-6 space-y-5">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span id="active-book-badge" class="px-3.5 py-1 rounded-lg bg-alma-700 text-white font-display font-bold text-xs uppercase tracking-wider">
+                                LIBRO 1
                             </span>
-                            <span id="active-book-code" class="text-xs font-mono text-slate-400">
-                                COD-SNU-L01
+                            <span id="active-book-code" class="text-xs font-mono text-alma-800 bg-alma-50 px-2.5 py-1 rounded-md border border-alma-700/20">
+                                SNU-LIBRO-01
                             </span>
                         </div>
-                        <h3 id="active-book-title" class="font-display font-bold text-2xl sm:text-3xl text-slate-900">
-                            Disposiciones Generales y Zonificación Urbana
+
+                        <h3 id="active-book-title" class="font-display font-extrabold text-2xl sm:text-3xl text-alma-950 leading-tight">
+                            Libro Uno: Disposiciones Generales
                         </h3>
-                        <p id="active-book-desc" class="text-slate-600 text-sm sm:text-base mt-1.5 max-w-3xl">
-                            Establece la clasificación del suelo urbano, periurbano y rural, así como las zonas de reglamentación especial del municipio.
+
+                        <p id="active-book-desc" class="text-alma-800 text-sm sm:text-base leading-relaxed">
+                            Establece las definiciones técnicas, criterios generales de aplicación y representaciones gráficas base del Sistema Normativo Urbanístico para el Municipio de Managua.
                         </p>
-                    </div>
-                </div>
 
-                <div class="space-y-12">
-                    <!-- BLOQUE A: MATRICES NORMATIVAS -->
-                    <div>
-                        <div class="flex items-center justify-between mb-5">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-9 h-9 rounded-xl bg-alma-100 text-alma-800 flex items-center justify-center">
-                                    <i data-lucide="grid" class="w-5 h-5"></i>
-                                </div>
-                                <div>
-                                    <h4 class="font-display font-bold text-lg text-slate-900">Matrices Normativas</h4>
-                                    <p class="text-xs text-slate-500">Cuadros de compatibilidad, criterios de aplicación y alcance regulatorio</p>
-                                </div>
-                            </div>
+                        <!-- Contenido que trae el libro -->
+                        <div class="rounded-2xl bg-alma-50 border border-alma-700/25 p-5">
+                            <h4 class="font-display font-bold text-xs sm:text-sm uppercase tracking-wider text-alma-950 mb-3 flex items-center gap-2">
+                                <i data-lucide="file-text" class="w-4 h-4 text-alma-700"></i>
+                                <span>Contenido Técnico Incluido en este Libro</span>
+                            </h4>
+                            <ul id="active-book-contents" class="space-y-2 text-xs sm:text-sm text-alma-950"></ul>
                         </div>
 
-                        <div id="book-matrices-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
-                    </div>
-
-                    <!-- BLOQUE B: TABLAS TÉCNICAS + BLOQUE C: GRÁFICOS ESTADÍSTICOS -->
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-4 border-t border-slate-100">
-                        <!-- BLOQUE B: TABLAS TÉCNICAS -->
-                        <div class="lg:col-span-7 flex flex-col">
-                            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-                                <div class="flex items-center gap-2.5">
-                                    <div class="w-9 h-9 rounded-xl bg-gold-100 text-amber-800 flex items-center justify-center">
-                                        <i data-lucide="table" class="w-5 h-5"></i>
-                                    </div>
-                                    <div>
-                                        <h4 id="active-table-title" class="font-display font-bold text-lg text-slate-900">Tabla Técnica de Parámetros</h4>
-                                        <p id="active-table-subtitle" class="text-xs text-slate-500">Indicadores urbanísticos oficiales vigentes</p>
-                                    </div>
-                                </div>
-
-                                <div class="flex items-center gap-2">
-                                    <div class="relative">
-                                        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                                        <input id="table-search-input" type="text" placeholder="Filtrar fila..." class="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-alma-600 transition-colors w-36 sm:w-44">
-                                    </div>
-                                    <button id="download-table-btn" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-alma-800 text-white text-xs font-medium flex items-center gap-1.5 transition-colors">
-                                        <i data-lucide="download" class="w-3.5 h-3.5 text-gold-400"></i>
-                                        <span>Descargar Tabla</span>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm flex-grow">
-                                <table class="w-full text-left border-collapse">
-                                    <thead id="book-table-head" class="bg-alma-950 text-white text-xs uppercase tracking-wider font-display"></thead>
-                                    <tbody id="book-table-body" class="divide-y divide-slate-100 text-sm text-slate-700"></tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        <!-- BLOQUE C: GRÁFICOS ESTADÍSTICOS -->
-                        <div class="lg:col-span-5 flex flex-col">
-                            <div class="flex items-center justify-between gap-2 mb-5">
-                                <div class="flex items-center gap-2.5">
-                                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
-                                        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
-                                    </div>
-                                    <div>
-                                        <h4 id="active-chart-title" class="font-display font-bold text-lg text-slate-900">Gráfico Analítico</h4>
-                                        <p id="active-chart-subtitle" class="text-xs text-slate-500">Distribución normativa</p>
-                                    </div>
-                                </div>
-
-                                <button id="download-chart-btn" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:border-alma-600 hover:bg-alma-50 text-slate-700 hover:text-alma-900 text-xs font-semibold flex items-center gap-1.5 transition-colors">
-                                    <i data-lucide="image-down" class="w-3.5 h-3.5 text-alma-700"></i>
-                                    <span>Guardar Gráfico</span>
-                                </button>
-                            </div>
-
-                            <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-5 flex flex-col justify-between flex-grow">
-                                <div class="relative w-full h-64 sm:h-72 flex items-center justify-center">
-                                    <canvas id="bookStatsChart"></canvas>
-                                </div>
-                                <div id="active-chart-note" class="mt-4 pt-3 border-t border-slate-200/80 text-xs text-slate-500 flex items-start gap-2">
-                                    <i data-lucide="info" class="w-4 h-4 text-alma-700 shrink-0 mt-0.5"></i>
-                                    <span>Fuente: Dirección Específica de Urbanismo — Alcaldía de Managua.</span>
-                                </div>
-                            </div>
+                        <!-- Botón de Redirección a Google Drive -->
+                        <div class="pt-1 flex flex-wrap items-center gap-4">
+                            <a id="active-book-drive-btn" href="#" target="_blank" rel="noopener noreferrer" class="px-6 py-3.5 rounded-xl bg-alma-700 hover:bg-alma-900 text-white font-display font-bold text-sm sm:text-base shadow-lg hover:shadow-xl transition-all inline-flex items-center gap-3">
+                                <i data-lucide="folder-down" class="w-5 h-5 text-gold-400"></i>
+                                <span id="active-book-drive-label">Acceder y Descargar Libro 1 en Drive</span>
+                                <i data-lucide="external-link" class="w-4 h-4 text-white/80"></i>
+                            </a>
+                            <span id="active-book-drive-note" class="text-xs text-alma-800">
+                                Abre la carpeta oficial en Google Drive en una pestaña nueva.
+                            </span>
                         </div>
                     </div>
+
                 </div>
             </div>
         </div>
     </section>
-
     <!-- =====================================================================
          FOOTER INSTITUCIONAL
          ===================================================================== -->
-    <footer class="bg-alma-950 text-white border-t border-white/10">
+    <footer class="bg-alma-700 text-white border-t border-white/10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/10">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/15">
                 <div class="md:col-span-5 space-y-4">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-gold-400">
@@ -391,17 +333,17 @@
                         </div>
                         <div>
                             <div class="font-display font-bold text-base text-white">Alcaldía de Managua</div>
-                            <div class="text-xs text-emerald-300">Dirección Específica de Urbanismo</div>
+                            <div class="text-xs text-gold-400">Dirección Específica de Urbanismo</div>
                         </div>
                     </div>
-                    <p class="text-sm text-emerald-100/75 leading-relaxed max-w-md">
+                    <p class="text-sm text-white/90 leading-relaxed max-w-md">
                         Plataforma oficial de consulta pública y descarga técnica del Sistema Normativo Urbanístico. Comprometidos con la planificación territorial ordenada, transparente y sostenible de la ciudad capital.
                     </p>
                 </div>
 
                 <div class="md:col-span-3 space-y-3">
                     <h5 class="font-display font-bold text-xs uppercase tracking-wider text-gold-400">Navegación</h5>
-                    <ul class="space-y-2 text-sm text-emerald-100/80">
+                    <ul class="space-y-2 text-sm text-white/90">
                         <li><a href="#inicio" class="hover:text-white transition-colors">Inicio y Reseña Institucional</a></li>
                         <li><a href="#cartografia" class="hover:text-white transition-colors">Cartografía Oficial (JPEG)</a></li>
                         <li><a href="#libros-matrices" class="hover:text-white transition-colors">Los 6 Libros Normativos</a></li>
@@ -410,20 +352,20 @@
 
                 <div class="md:col-span-4 space-y-3">
                     <h5 class="font-display font-bold text-xs uppercase tracking-wider text-gold-400">Atención Técnica Urbanística</h5>
-                    <ul class="space-y-2.5 text-sm text-emerald-100/80">
+                    <ul class="space-y-2.5 text-sm text-white/90">
                         <li class="flex items-start gap-2.5">
-                            <i data-lucide="map-pin" class="w-4 h-4 text-emerald-400 shrink-0 mt-1"></i>
+                            <i data-lucide="map-pin" class="w-4 h-4 text-gold-400 shrink-0 mt-1"></i>
                             <span>Centro Cívico Camilo Ortega, Módulo de Urbanismo, Managua, Nicaragua.</span>
                         </li>
                         <li class="flex items-center gap-2.5">
-                            <i data-lucide="clock" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                            <i data-lucide="clock" class="w-4 h-4 text-gold-400 shrink-0"></i>
                             <span>Lunes a Viernes: 8:00 AM – 5:00 PM</span>
                         </li>
                     </ul>
                 </div>
             </div>
 
-            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-emerald-200/60">
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/80">
                 <p>© 2026 Alcaldía de Managua — Dirección Específica de Urbanismo. Todos los derechos reservados.</p>
                 <p>Sistema Normativo Urbanístico • Edición Digital Oficial</p>
             </div>
@@ -465,35 +407,11 @@
             <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="text-xs sm:text-sm text-slate-600">
                     <span class="font-semibold text-slate-900">Especificación:</span>
-                    <span id="modal-map-meta">Escala 1:25,000 • Proyección WGS84 / UTM Zona 16N • Formato JPEG Alta Resolución</span>
+                    <span id="modal-map-meta">Sistema Normativo Urbanístico • Formato JPEG</span>
                 </div>
                 <button id="modal-download-btn" class="px-5 py-2.5 rounded-xl bg-alma-800 hover:bg-alma-700 text-white font-display font-semibold text-sm shadow-md transition-all flex items-center justify-center gap-2 shrink-0">
                     <i data-lucide="download" class="w-4 h-4 text-gold-400"></i>
                     <span>Descargar Mapa (JPEG)</span>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- =====================================================================
-         MODAL VISTA RÁPIDA DE MATRIZ NORMATIVA
-         ===================================================================== -->
-    <div id="matrix-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-alma-950/80 backdrop-blur-sm">
-        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200">
-            <div class="px-6 py-4 bg-alma-900 text-white flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <i data-lucide="grid" class="w-5 h-5 text-gold-400"></i>
-                    <h3 id="matrix-modal-title" class="font-display font-bold text-base sm:text-lg">Detalle de Matriz Normativa</h3>
-                </div>
-                <button id="close-matrix-modal" class="p-1.5 rounded-lg hover:bg-white/10 transition-colors">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <div id="matrix-modal-body" class="p-6 space-y-4 max-h-[70vh] overflow-y-auto text-sm text-slate-700"></div>
-            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
-                <button id="matrix-modal-download" class="px-4 py-2 rounded-xl bg-alma-800 hover:bg-alma-700 text-white font-semibold text-xs flex items-center gap-2 transition-colors">
-                    <i data-lucide="download" class="w-4 h-4 text-gold-400"></i>
-                    <span>Descargar Matriz (CSV)</span>
                 </button>
             </div>
         </div>

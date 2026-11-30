@@ -1,10 +1,8 @@
 /**
  * CONFIGURACIÓN DE ARCHIVO OFICIAL COMPLETO DEL SISTEMA NORMATIVO
- * Coloca tu archivo (ej. en ./doc/Sistema_Normativo_Urbanistico_Managua.pdf)
- * y define su ruta aquí para descarga directa del archivo original.
  */
 const SNU_CONFIG = {
-    fullSystemFileUrl: '', // Ejemplo: './doc/Sistema_Normativo_Urbanistico_Managua.pdf'
+    fullSystemFileUrl: 'SISTEMA NORMATIVO URBANISTICO borrador.doc.pdf', // Ejemplo: './doc/Sistema_Normativo_Urbanistico_Managua.pdf'
     fullSystemFilename: 'Sistema_Normativo_Urbanistico_Managua.pdf'
 };
 
@@ -30,20 +28,12 @@ function downloadFullNormativeSystem() {
         fullText += `${book.fullTitle.toUpperCase()} (${book.code})\n`;
         fullText += `--------------------------------------------------------------------\n`;
         fullText += `${book.description}\n\n`;
-
-        book.matrices.forEach(m => {
-            fullText += `[${m.code}] ${m.title}\n${m.summary}\n`;
-            m.rows.forEach(r => {
-                fullText += `  • ${r.join(' | ')}\n`;
-            });
-            fullText += `\n`;
+        book.contents.forEach(item => {
+            fullText += `  • ${item}\n`;
         });
-
-        fullText += `${book.table.title}\n`;
-        fullText += `${book.table.headers.join(' | ')}\n`;
-        book.table.rows.forEach(r => {
-            fullText += `  ${r.join(' | ')}\n`;
-        });
+        if (book.driveUrl) {
+            fullText += `\nEnlace oficial en Google Drive: ${book.driveUrl}\n`;
+        }
         fullText += `\n`;
     });
 
@@ -52,8 +42,7 @@ function downloadFullNormativeSystem() {
 }
 
 /**
- * 1. DATOS OFICIALES DE CARTOGRAFÍA (17 MAPAS EN CARPETA Mapa_27112026)
- * Orden correlativo del 1 al 17
+ * 1. DATOS OFICIALES DE CARTOGRAFÍA (17 MAPAS)
  */
 const MAPS_DATA = [
     {
@@ -110,7 +99,7 @@ const MAPS_DATA = [
         id: 'mapa-06-mvp-6',
         code: 'MVP-6',
         filename: 'MAPA SISTEMA VIAL PRINCIPAL - MVP-6',
-        imagePath: '6-MAPA SISTEMA VIAL PRINCIPAL - MPV-6.png',
+        imagePath: '6-MAPA SISTEMA VIAL PRINCIPAL - MVP-6.png',
         category: 'Movilidad y Estructura Vial',
         title: 'Mapa del Sistema Vial Principal',
         subtitle: 'Red de vías estructurantes y ejes principales de conexión municipal y metropolitana.',
@@ -242,7 +231,6 @@ function getMapImageSrc(mapObj) {
 
 /**
  * 2. RENDERIZADO DE CARTOGRAFÍA EN ORDEN ALTERNO (ZIGZAG ESTRICTO)
- * Sin cuadros de Escala Cartográfica ni Formato y Salida
  */
 function renderZigzagMaps() {
     const container = document.getElementById('maps-zigzag-container');
@@ -321,21 +309,30 @@ function renderZigzagMaps() {
 }
 
 /**
- * 3. DESCARGA DEL ARCHIVO JPEG REAL
+ * 3. DESCARGA DEL ARCHIVO REAL
  */
 function downloadMapJPEG(mapId) {
     const mapObj = MAPS_DATA.find(m => m.id === mapId);
     const imgSrc = mapObj ? getMapImageSrc(mapObj) : '';
     if (!mapObj || !imgSrc) return;
 
+    const cleanSrc = imgSrc.split('?')[0];
+    const extMatch = cleanSrc.match(/\.(png|jpe?g|webp)$/i);
+    const ext = extMatch ? extMatch[0].toLowerCase() : '.png';
+
+    let finalName = (mapObj.filename || mapObj.code || 'mapa').trim();
+    if (!/\.(png|jpe?g|webp)$/i.test(finalName)) {
+        finalName += ext;
+    }
+
     const link = document.createElement('a');
     link.href = imgSrc;
-    link.download = mapObj.filename;
+    link.download = finalName;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
 
-    showToast(`Descargando plano oficial: ${mapObj.filename}`);
+    showToast(`Descargando plano oficial: ${finalName}`);
 }
 
 /**
@@ -383,354 +380,165 @@ function updateModalZoom(delta) {
 
 /**
  * 5. DATOS DE LOS 6 LIBROS DEL SISTEMA NORMATIVO URBANÍSTICO
+ * Coloca la imagen de portada horizontal (4:3) de cada libro en coverImage
+ * y su enlace en driveUrl
  */
 const BOOKS_DATA = [
     {
-        id: 'libro-1',
+        id: 'libro-1', 
         shortTitle: 'Libro 1',
         code: 'SNU-LIBRO-01',
-        fullTitle: 'Libro 1: Disposiciones Generales y Zonificación Urbana',
-        description: 'Regula la clasificación del suelo municipal, delimitación de zonas urbanas, compatibilidad de usos y criterios generales para el otorgamiento de constancias de uso de suelo.',
-        matrices: [
-            {
-                id: 'm1-1',
-                code: 'MAT-L1-01',
-                title: 'Matriz de Compatibilidad de Usos de Suelo Urbano',
-                summary: 'Cruza las 14 zonas normativas (ZR, CC, ZI, ZE) contra actividades residenciales, comerciales, institucionales e industriales.',
-                entriesCount: '14 Zonas × 28 Usos',
-                rows: [
-                    ['Zona Residencial Baja (ZR-3)', 'Permitido (Vivienda Unifamiliar)', 'Condicionado (Comercio Vecinal ≤ 60m²)', 'Prohibido'],
-                    ['Zona Residencial Alta (ZR-1)', 'Permitido (Multifamiliar / Vertical)', 'Permitido (Comercio y Oficinas)', 'Prohibido'],
-                    ['Corredor Comercial (CC-1)', 'Permitido (Mixto en niveles sup.)', 'Permitido (Comercio Metropolitano)', 'Condicionado (Taller limpio)'],
-                    ['Zona Industrial Liviana (ZI-1)', 'Prohibido', 'Permitido (Logística y Bodegas)', 'Permitido (Industria no contaminante)']
-                ]
-            },
-            {
-                id: 'm1-2',
-                code: 'MAT-L1-02',
-                title: 'Matriz de Jerarquía de Instrumentos de Planificación',
-                summary: 'Establece la prelación normativa entre el Plan Maestro, Planes Parciales, Planes Especiales y Normas Específicas.',
-                entriesCount: '4 Niveles Jerárquicos',
-                rows: [
-                    ['Nivel 1: Plan Maestro Municipal', 'Cobertura Total Municipio', 'Vigencia 15 años', 'Aprobación Concejo Municipal'],
-                    ['Nivel 2: Planes Parciales', 'Sectores de Expansión / Renovación', 'Vigencia 10 años', 'Dirección de Urbanismo'],
-                    ['Nivel 3: Planes Especiales', 'Centro Histórico / Lagunas / Riesgo', 'Vigencia 8 años', 'Comisión Interinstitucional'],
-                    ['Nivel 4: Normas Complementarias', 'Corredores Viales y Proyectos', 'Actualización Anual', 'Dirección Específica Urbanismo']
-                ]
-            }
-        ],
-        table: {
-            title: 'Tabla 1.1: Parámetros de Ocupación y Edificabilidad por Zona',
-            subtitle: 'Factor de Ocupación del Suelo (FOS), Factor de Ocupación Total (FOT) y alturas máximas',
-            headers: ['Código Zona', 'Denominación', 'Lote Mín. (m²)', 'FOS Máx.', 'FOT Máx.', 'Altura Máx.'],
-            rows: [
-                ['ZR-1', 'Residencial Alta Densidad', '200 m²', '0.70', '3.50', '24.0 m (8 pisos)'],
-                ['ZR-2', 'Residencial Media Densidad', '250 m²', '0.65', '1.95', '12.0 m (4 pisos)'],
-                ['ZR-3', 'Residencial Baja Densidad', '450 m²', '0.55', '1.10', '9.0 m (2 pisos)'],
-                ['CC-1', 'Corredor Comercial Principal', '400 m²', '0.80', '4.80', '36.0 m (12 pisos)'],
-                ['CM-2', 'Centralidad Mixta Distrital', '300 m²', '0.75', '3.00', '21.0 m (7 pisos)'],
-                ['ZI-1', 'Zona Industrial y Logística', '1,000 m²', '0.65', '1.30', '14.0 m (Nave)']
-            ]
-        },
-        chart: {
-            title: 'Distribución de Superficie Zonificada (%)',
-            subtitle: 'Proporción del suelo urbano reglamentado en Managua',
-            type: 'doughnut',
-            labels: ['Residencial (ZR)', 'Corredores Mixtos (CC)', 'Áreas Verdes y Protección', 'Industrial (ZI)', 'Equipamiento Urbano'],
-            data: [52, 18, 15, 8, 7],
-            colors: ['#0F6E4A', '#D99B26', '#10B981', '#6366F1', '#0284C7'],
-            note: 'El 52% del área urbana consolidada corresponde a zonas habitacionales con incentivos de densificación ordenada.'
-        }
+        fullTitle: 'Libro Uno: Disposiciones Generales',
+        coverImage: 'PORTADA LIBRO UNO.png', // <-- Ruta de la portada del Libro 1
+        driveUrl: 'https://drive.google.com/drive/folders/1I4LVWLGf0zf93Tmmdp1aqpBLfXJBkeR4?usp=sharing',
+        description: 'Establece el marco conceptual, definiciones urbanísticas fundamentales y láminas gráficas de referencia obligatoria para la interpretación y aplicación del Sistema Normativo Urbanístico del Municipio de Managua.',
+        contents: [
+            'Gráfico 1 (Lám. 1): Factores de Ocupación del Suelo (F.O.S.) y Factor de Ocupación Total (F.O.T.) — Art. 10 #63 y 64.',
+            'Gráfico 3 (Lám. 2): Línea de Construcción, Retiros (Frontal, Lateral y de Fondo), Linderos y Derecho de Vía — Art. 10 #71, 72, 98, 99 y 100.',
+            'Gráfico 4 (Lám. 3): Tipos de Taludes y Afectaciones por Cauces (resguardo de 7.00 m en cauces sin revestir y 5.00 m en revestidos o caja túnel) — Art. 10 #113, Art. 14 #6, Art. 19 y Art. 85.',
+            'Gráfico 5 (Lám. 4): Superficie Limitadora de Obstáculos y Zonas de Restricción Aeroportuaria A y B — Definición #24.',
+            'Imagen Ilustrativa 1 (Lám. 5): Concepto de Retícula Vial y articulación con el Sistema Vial Principal.'
+        ]
     },
     {
         id: 'libro-2',
         shortTitle: 'Libro 2',
         code: 'SNU-LIBRO-02',
-        fullTitle: 'Libro 2: Vialidad, Movilidad Urbana y Espacio Público',
-        description: 'Define las secciones transversales oficiales del sistema vial, derechos de vía, radios de giro, accesibilidad universal, ciclovías y normativa de estacionamientos.',
-        matrices: [
-            {
-                id: 'm2-1',
-                code: 'MAT-L2-01',
-                title: 'Matriz de Secciones Viales y Componentes del Derecho de Vía',
-                summary: 'Especifica anchos mínimos de calzada, mediana central, andenes peatonales, franja verde y ciclovía según jerarquía.',
-                entriesCount: '6 Categorías Viales',
-                rows: [
-                    ['Autopista Urbana (AU)', 'Derecho de Vía: 60.0 m', '6 Carriles + Marginales', 'Andén 3.5m + Ciclovía 2.5m'],
-                    ['Pista Primaria (PP)', 'Derecho de Vía: 40.0 m', '4 a 6 Carriles + Mediana 4m', 'Andén 3.0m + Arborización'],
-                    ['Vía Colectora (VC)', 'Derecho de Vía: 24.0 m', '4 Carriles (3.30m c/u)', 'Andén 2.5m ambos lados'],
-                    ['Calle Local Residencial (CL)', 'Derecho de Vía: 14.0 m', '2 Carriles (3.25m c/u)', 'Andén 2.0m + Franja verde']
-                ]
-            },
-            {
-                id: 'm2-2',
-                code: 'MAT-L2-02',
-                title: 'Matriz de Dotación Mínima de Estacionamientos por Uso',
-                summary: 'Requerimientos obligatorios de plazas vehiculares, bicicletas y carga/descarga según área útil construida.',
-                entriesCount: '12 Tipologías Edilicias',
-                rows: [
-                    ['Vivienda Multifamiliar', '1 plaza / cada 90 m² útiles', '10% plazas visitas', '1 bici / cada 2 viviendas'],
-                    ['Comercio y Centros Comerciales', '1 plaza / cada 35 m² área venta', 'Bahía carga obligatoria', '5% plazas accesibles'],
-                    ['Oficinas Corporativas', '1 plaza / cada 45 m² útiles', 'Estacionamiento subterráneo', '1 bici / cada 100 m²'],
-                    ['Equipamiento Hospitalario', '1 plaza / cada 2 camas', 'Área ambulancias exclusiva', 'Acceso nivelado universal']
-                ]
-            }
-        ],
-        table: {
-            title: 'Tabla 2.1: Dimensiones Mínimas de Secciones Viales Normativas',
-            subtitle: 'Valores expresados en metros lineales según clasificación funcional',
-            headers: ['Tipo de Vía', 'Derecho Vía', 'Calzada Total', 'Mediana', 'Andén Peatonal', 'Velocidad Diseño'],
-            rows: [
-                ['Autopista Urbana', '60.00 m', '22.00 m', '6.00 m', '3.50 m', '80 km/h'],
-                ['Pista Principal', '40.00 m', '14.40 m', '4.00 m', '3.00 m', '60 km/h'],
-                ['Vía Colectora Mayor', '30.00 m', '13.20 m', '2.40 m', '2.50 m', '50 km/h'],
-                ['Vía Colectora Menor', '24.00 m', '12.00 m', '1.50 m', '2.25 m', '40 km/h'],
-                ['Calle Local', '14.00 m', '7.00 m', '0.00 m', '2.00 m', '30 km/h'],
-                ['Pasaje Peatonal', '8.00 m', '0.00 m', '0.00 m', '4.00 m', 'Peatonal']
-            ]
-        },
-        chart: {
-            title: 'Distribución del Derecho de Vía en Pista Primaria (40m)',
-            subtitle: 'Asignación espacial transversal en metros lineales',
-            type: 'bar',
-            labels: ['Calzada Vehicular', 'Andenes Peatonales', 'Franja Arborizada', 'Mediana Central', 'Ciclovía Segregada'],
-            data: [14.4, 6.0, 5.6, 4.0, 3.0],
-            colors: ['#063B27', '#0F6E4A', '#1EA874', '#D99B26', '#0284C7'],
-            note: 'Prioriza la movilidad sostenible destinando más del 35% de la sección transversal al peatón, ciclista y arbolado urbano.'
-        }
+        fullTitle: 'Libro Dos: Zonificación y Uso del Suelo',
+        coverImage: 'PORTADA LIBRO DOS.png', // <-- Ruta de la portada del Libro 2
+        driveUrl: 'https://drive.google.com/drive/folders/1extjQk711za3WmW7G8FgqToNgClE3Pd7?usp=sharing',
+        description: 'Regula la clasificación territorial del municipio de Managua, las zonas normativas urbanas, suburbanas y de protección, así como la compatibilidad de usos permitidos, condicionados y restringidos.',
+        contents: [
+            'Clasificación del suelo urbano, suburbano, de protección ambiental y áreas especiales.',
+            'Criterios de compatibilidad de usos residenciales, comerciales, mixtos, industriales y de equipamiento.',
+            'Parámetros de ocupación del suelo (FOS), edificabilidad (FOT), alturas máximas y retiros por zona normativa.',
+            'Disposiciones específicas para centralidades, corredores comerciales y el Centro Creativo y Tradicional.'
+        ]
     },
     {
         id: 'libro-3',
         shortTitle: 'Libro 3',
         code: 'SNU-LIBRO-03',
-        fullTitle: 'Libro 3: Fraccionamiento, Urbanizaciones y Densidades',
-        description: 'Norma los procesos de lotificación, condominios horizontales y verticales, cesiones obligatorias de áreas comunales y estándares de densidad poblacional.',
-        matrices: [
-            {
-                id: 'm3-1',
-                code: 'MAT-L3-01',
-                title: 'Matriz de Cesiones Obligatorias en Urbanizaciones',
-                summary: 'Porcentajes del área útil a ceder a la municipalidad para parques, equipamiento institucional y vialidad.',
-                entriesCount: '5 Rangos de Superficie',
-                rows: [
-                    ['Urbanización < 1.0 Ha', '10% Área Verde y Comunal', '5% Equipamiento Social', 'Vialidad según diseño'],
-                    ['Urbanización 1.0 a 5.0 Ha', '12% Área Verde y Comunal', '6% Equipamiento Social', 'Continuidad vial primaria'],
-                    ['Urbanización > 5.0 Ha', '15% Área Verde y Comunal', '8% Equipamiento Institucional', 'Reserva transporte público'],
-                    ['Condominio Vertical', '15% Área Libre Permeable', 'Áreas recreativas internas', 'Mitigación vial externa']
-                ]
-            },
-            {
-                id: 'm3-2',
-                code: 'MAT-L3-02',
-                title: 'Matriz de Retiros Mínimos de Construcción',
-                summary: 'Separaciones obligatorias respecto a linderos frontal, lateral y posterior según altura de edificación.',
-                entriesCount: '4 Rangos de Altura',
-                rows: [
-                    ['Edificación 1 a 2 Pisos', 'Frontal: 3.00 m', 'Lateral: 0.00 / 1.50 m', 'Posterior: 3.00 m'],
-                    ['Edificación 3 a 4 Pisos', 'Frontal: 4.00 m', 'Lateral: 2.50 m ambos lados', 'Posterior: 4.00 m'],
-                    ['Edificación 5 a 8 Pisos', 'Frontal: 5.00 m', 'Lateral: 3.50 m ambos lados', 'Posterior: 5.00 m'],
-                    ['Torre > 8 Pisos', 'Frontal: 6.00 m + Plazoleta', 'Lateral: H/5 (mín. 4.50 m)', 'Posterior: 6.00 m']
-                ]
-            }
-        ],
-        table: {
-            title: 'Tabla 3.1: Densidades Habitacionales y Frente Mínimo de Lote',
-            subtitle: 'Parámetros de subdivisión predial por categoría residencial',
-            headers: ['Categoría', 'Densidad Bruta', 'Lote Mínimo', 'Frente Mín.', 'Área Libre Mín.', 'Viviendas / Ha'],
-            rows: [
-                ['ZR-1 Vertical', '650 hab/Ha', '300 m²', '12.00 m', '30 %', '130 viv/Ha'],
-                ['ZR-2 Media-Alta', '400 hab/Ha', '200 m²', '10.00 m', '35 %', '80 viv/Ha'],
-                ['ZR-3 Media', '250 hab/Ha', '250 m²', '10.00 m', '40 %', '50 viv/Ha'],
-                ['ZR-4 Baja', '120 hab/Ha', '450 m²', '15.00 m', '45 %', '24 viv/Ha'],
-                ['ZPR Periurbana', '60 hab/Ha', '1,000 m²', '20.00 m', '65 %', '12 viv/Ha']
-            ]
-        },
-        chart: {
-            title: 'Densidad Habitacional Máxima por Zona (Hab/Ha)',
-            subtitle: 'Capacidad de carga poblacional permitida',
-            type: 'bar',
-            labels: ['ZR-1 Vertical', 'ZR-2 Media-Alta', 'ZR-3 Media', 'ZR-4 Baja', 'ZPR Periurbana'],
-            data: [650, 400, 250, 120, 60],
-            colors: ['#042619', '#063B27', '#0F6E4A', '#1EA874', '#D99B26'],
-            note: 'La densificación vertical en corredores dotados de infraestructura reduce la expansión horizontal sobre la cuenca sur.'
-        }
+        fullTitle: 'Libro Tres: Vialidad y Movilidad Urbana',
+        coverImage: 'PORTADA LIBRO TRES.png', // <-- Ruta de la portada del Libro 3
+        driveUrl: 'https://drive.google.com/drive/folders/1KAonJP5EyGW6NFV2t2FBOak5d4dCnt3e?usp=sharing',
+        description: 'Define la jerarquía de la red vial municipal, derechos de vía, secciones transversales normativas, ejes radiales, anillos viales y criterios de accesibilidad y estacionamiento.',
+        contents: [
+            'Clasificación funcional del Sistema Vial Principal, Sistema Vial Complementario, Ejes Radiales y Anillos Viales.',
+            'Secciones transversales oficiales: calzadas, medianas, andenes peatonales, franjas verdes y ciclovías.',
+            'Derechos de vía, radios de giro, intersecciones y continuidad de la trama vial.',
+            'Dotación mínima de estacionamientos vehiculares, bicicletas y bahías de carga según tipología de uso.'
+        ]
     },
     {
         id: 'libro-4',
         shortTitle: 'Libro 4',
         code: 'SNU-LIBRO-04',
-        fullTitle: 'Libro 4: Equipamiento Urbano e Infraestructura de Servicios',
-        description: 'Establece los radios de cobertura, superficie mínima de terreno y estándares de diseño para equipamientos educativos, de salud, recreativos y redes técnicas.',
-        matrices: [
-            {
-                id: 'm4-1',
-                code: 'MAT-L4-01',
-                title: 'Matriz de Estándares de Equipamiento Social por Escala',
-                summary: 'Define población atendida, radio de influencia peatonal y superficie mínima requerida por equipamiento.',
-                entriesCount: '8 Subsistemas Sociales',
-                rows: [
-                    ['Educación Preescolar y Primaria', 'Población: 5,000 hab', 'Radio: 500 m (caminable)', 'Terreno mín: 2,500 m²'],
-                    ['Centro de Salud Familiar', 'Población: 15,000 hab', 'Radio: 1,200 m', 'Terreno mín: 3,200 m²'],
-                    ['Parque Vecinal y Cancha', 'Población: 3,500 hab', 'Radio: 400 m', 'Terreno mín: 1,800 m²'],
-                    ['Centro Cultural / Biblioteca', 'Población: 30,000 hab', 'Radio: 2,500 m', 'Terreno mín: 4,000 m²']
-                ]
-            },
-            {
-                id: 'm4-2',
-                code: 'MAT-L4-02',
-                title: 'Matriz de Infraestructura Hidrosanitaria y Drenaje Pluvial',
-                summary: 'Criterios obligatorios de retención pluvial en sitio, alcantarillado sanitario y redes soterradas.',
-                entriesCount: '5 Sistemas Técnicos',
-                rows: [
-                    ['Drenaje Pluvial Sostenible', 'Tanque laminación obligatorio', 'Caudal post ≤ pre-proyecto', 'Pozos de infiltración'],
-                    ['Agua Potable y Contra Incendios', 'Hidrantes cada 150 m', 'Cisterna reserva 48 hrs', 'Presión mín. 15 m.c.a.'],
-                    ['Alcantarillado Sanitario', 'Conexión red colectora', 'Planta tratamiento si no hay red', 'Separación estanca pluvial'],
-                    ['Energía y Telecomunicaciones', 'Ductería subterránea en CC/ZR-1', 'Transformadores en recinto', 'Alumbrado LED eficiente']
-                ]
-            }
-        ],
-        table: {
-            title: 'Tabla 4.1: Cobertura y Requerimientos de Equipamiento Urbano',
-            subtitle: 'Indicadores normativos por habitante y radio de servicio',
-            headers: ['Subsistema', 'Equipamiento', 'Índice (m²/hab)', 'Radio Servicio', 'Terreno Mín.', 'Nivel Cobertura'],
-            rows: [
-                ['Educación', 'Escuela Primaria', '1.20 m²/hab', '500 m', '2,500 m²', 'Vecinal'],
-                ['Educación', 'Instituto Secundaria', '1.50 m²/hab', '1,500 m', '6,000 m²', 'Distrital'],
-                ['Salud', 'Puesto / Centro Salud', '0.45 m²/hab', '1,200 m', '3,200 m²', 'Sectorial'],
-                ['Recreación', 'Parque Urbano Distrital', '4.50 m²/hab', '2,000 m', '25,000 m²', 'Distrital'],
-                ['Deporte', 'Polideportivo Municipal', '1.80 m²/hab', '3,000 m', '15,000 m²', 'Metropolitano']
-            ]
-        },
-        chart: {
-            title: 'Índice Normativo de Suelo por Equipamiento (m²/hab)',
-            subtitle: 'Estándar objetivo de dotación urbana en nuevos desarrollos',
-            type: 'bar',
-            labels: ['Parques y Áreas Verdes', 'Deporte y Recreación', 'Educación', 'Cultura y Cívico', 'Salud'],
-            data: [4.5, 1.8, 1.5, 0.8, 0.45],
-            colors: ['#059669', '#0284C7', '#D99B26', '#7C3AED', '#DC2626'],
-            note: 'Los estándares aseguran la proximidad de servicios esenciales bajo el modelo de ciudad compacta de 15 minutos.'
-        }
+        fullTitle: 'Libro Cuatro: Fraccionamiento y Urbanizaciones',
+        coverImage: 'PORTADA LIBRO CUARTO_DRENAJE PLUVIAL.png', // <-- Ruta de la portada del Libro 4
+        driveUrl: 'https://drive.google.com/drive/folders/1xV6-hHGu8eF_-gsgnpwyR6SZwO8cLBXO?usp=sharing',
+        description: 'Norma los procesos de subdivisión predial, lotificaciones, desarrollos habitacionales, condominios horizontales y verticales, densidades y cesiones de áreas comunales.',
+        contents: [
+            'Dimensiones mínimas de lote, frentes mínimos y rangos de densidad habitacional por zona.',
+            'Porcentajes obligatorios de cesión para áreas verdes, parques y equipamiento institucional.',
+            'Regulación de conjuntos habitacionales, condominios y conectividad con el entorno urbano.',
+            'Requisitos de infraestructura básica, drenaje pluvial, agua potable y redes soterradas.'
+        ]
     },
     {
         id: 'libro-5',
         shortTitle: 'Libro 5',
         code: 'SNU-LIBRO-05',
-        fullTitle: 'Libro 5: Gestión Ambiental, Cuenca Sur y Reducción de Riesgos',
-        description: 'Regula la protección de recursos hídricos, zonas de recarga acuífera, franjas de seguridad en cauces, taludes y estudios de microzonificación sísmica.',
-        matrices: [
-            {
-                id: 'm5-1',
-                code: 'MAT-L5-01',
-                title: 'Matriz de Restricciones por Amenaza Geológica e Hidrometeorológica',
-                summary: 'Define zonas no urbanizables, retiros de falla sísmica y obras de mitigación obligatorias.',
-                entriesCount: '6 Categorías de Amenaza',
-                rows: [
-                    ['Falla Geológica Comprobada', 'Franja retiro: 15.0 m a cada lado', 'Prohibida edificación habitable', 'Uso permitido: Área verde'],
-                    ['Cauce Pluvial Primario', 'Franja retiro: 25.0 m desde borde', 'Prohibido relleno o estrechamiento', 'Muro gavión / Talud vegetal'],
-                    ['Borde de Laguna Cratérica', 'Franja protección: 100.0 m', 'Prohibido vertido o urbanización', 'Senderismo ecológico'],
-                    ['Pendiente > 30% (Cuenca Sur)', 'Zona de Conservación Hídrica', 'Impermeabilización máx. 15%', 'Estudio geotécnico estricto']
-                ]
-            },
-            {
-                id: 'm5-2',
-                code: 'MAT-L5-02',
-                title: 'Matriz de Arborización Urbana y Permeabilidad del Suelo',
-                summary: 'Cuota mínima de árboles nativos por lote y porcentaje de superficie permeable para recarga del acuífero.',
-                entriesCount: '5 Zonas Climáticas/Hídricas',
-                rows: [
-                    ['Subcuenca Alta (Sur)', 'Suelo Permeable Mín: 65%', '1 árbol / cada 60 m² terreno', 'Especies nativas perennes'],
-                    ['Subcuenca Media', 'Suelo Permeable Mín: 40%', '1 árbol / cada 80 m² terreno', 'Pavimento permeable en parqueos'],
-                    ['Subcuenca Baja (Costera)', 'Suelo Permeable Mín: 30%', '1 árbol / cada 100 m² terreno', 'Jardines de lluvia en aceras'],
-                    ['Corredores Viales', 'Alcorques cada 8.0 m', 'Copa frondosa de sombra', 'Riego por captación pluvial']
-                ]
-            }
-        ],
-        table: {
-            title: 'Tabla 5.1: Franjas de Protección Ambiental y Retiros de Seguridad',
-            subtitle: 'Distancias mínimas no edificables medidas desde el borde del elemento natural',
-            headers: ['Elemento Natural / Riesgo', 'Franja Protección', 'Uso Permitido', 'Permiso Requerido', 'Nivel Restricción'],
-            rows: [
-                ['Lagunas Cratéricas', '100.00 m', 'Conservación y Miradores', 'MARENA + ALMA', 'Máxima'],
-                ['Cauces Primarios', '25.00 m', 'Parques Lineales / Ciclovía', 'Dirección Ambiental', 'Alta'],
-                ['Cauces Secundarios', '15.00 m', 'Franja Verde Amortiguamiento', 'Dirección Ambiental', 'Alta'],
-                ['Fallas Sísmicas Activas', '15.00 m', 'Estacionamiento abierto / Jardín', 'Estudio Paleosísmico', 'Crítica'],
-                ['Costa Lago Xolotlán', '50.00 m', 'Malecón y Espacio Público', 'Plan Especial Costero', 'Alta']
-            ]
-        },
-        chart: {
-            title: 'Requerimiento Mínimo de Permeabilidad del Suelo (%)',
-            subtitle: 'Porcentaje de terreno natural libre de impermeabilización por subcuenca',
-            type: 'doughnut',
-            labels: ['Cuenca Alta (Recarga)', 'Cuenca Media (Transición)', 'Cuenca Baja (Urbana)', 'Áreas Protegidas'],
-            data: [65, 40, 30, 90],
-            colors: ['#047857', '#10B981', '#D99B26', '#063B27'],
-            note: 'Garantiza la infiltración natural hacia el acuífero de Managua y reduce la escorrentía superficial en época lluviosa.'
-        }
+        fullTitle: 'Libro Cinco: Gestión Ambiental y Reducción de Riesgos',
+        coverImage: 'PORTADA LIBRO CINCO_DESARROLLOS URBANOS.png', // <-- Ruta de la portada del Libro 5
+        driveUrl: 'https://drive.google.com/drive/folders/1jwPVHlVUBHScQspyK_K20kSsckjkFykQ?usp=sharing',
+        description: 'Establece las regulaciones para la protección de los recursos hídricos, fallas geológicas, vulnerabilidad natural, afectaciones antrópicas y puntos críticos por inundación.',
+        contents: [
+            'Franjas de precaución y restricciones constructivas por trazas de fallas geológicas.',
+            'Regulación de afectación hídrica, cauces, lagunas cratéricas, costa del lago Xolotlán y recarga acuífera.',
+            'Criterios técnicos para áreas vulnerables por condiciones naturales y afectaciones antrópicas.',
+            'Lineamientos de mitigación en puntos críticos por inundación y permeabilidad mínima del suelo.'
+        ]
     },
     {
         id: 'libro-6',
         shortTitle: 'Libro 6',
         code: 'SNU-LIBRO-06',
-        fullTitle: 'Libro 6: Normas de Construcción, Habitabilidad y Permisos',
-        description: 'Regula los requisitos arquitectónicos de habitabilidad, iluminación, ventilación natural, seguridad contra incendios, accesibilidad universal y trámites de permiso de construcción.',
-        matrices: [
-            {
-                id: 'm6-1',
-                code: 'MAT-L6-01',
-                title: 'Matriz de Requisitos para Permiso de Construcción por Categoría',
-                summary: 'Documentación técnica exigida según magnitud de la obra (Obra Menor, Mediana y Mayor Complejidad).',
-                entriesCount: '4 Categorías de Obra',
-                rows: [
-                    ['Categoría A: Obra Menor (≤ 60 m²)', 'Constancia Uso de Suelo', 'Croquis arquitectónico firmado', 'Resolución en 5 días hábiles'],
-                    ['Categoría B: Vivienda / Comercio (61-500 m²)', 'Planos Arq. + Estructurales', 'Memoria cálculo estructural', 'Resolución en 12 días hábiles'],
-                    ['Categoría C: Edificación (501-2,500 m²)', 'Juego completo ingenierías', 'Aval Bomberos + Estudio Suelos', 'Resolución en 20 días hábiles'],
-                    ['Categoría D: Gran Escala (> 2,500 m²)', 'Impacto Vial y Ambiental', 'Revisión estructural por pares', 'Comisión Técnica Integral']
-                ]
-            },
-            {
-                id: 'm6-2',
-                code: 'MAT-L6-02',
-                title: 'Matriz de Habitabilidad y Accesibilidad Universal (NTON)',
-                summary: 'Dimensiones mínimas de locales habitables, vanos de ventilación, rampas y ascensores.',
-                entriesCount: '6 Estándares Edilicios',
-                rows: [
-                    ['Locales Habitables (Dormitorios/Sala)', 'Área mín: 9.00 m² / Lado: 2.70 m', 'Altura libre mín: 2.60 m', 'Ventilación natural ≥ 15% piso'],
-                    ['Circulaciones y Escaleras', 'Ancho mín. escalera: 1.20 m', 'Huella ≥ 0.28m / Contrahuella ≤ 0.18m', 'Pasamanos doble altura'],
-                    ['Rampas Accesibilidad Universal', 'Pendiente máxima: 8%', 'Ancho libre mínimo: 1.20 m', 'Descanso cada 9.00 m'],
-                    ['Edificios > 4 Niveles', 'Ascensor obligatorio', 'Cabina accesible (1.10 × 1.40m)', 'Escalera presurizada emergencia']
-                ]
-            }
-        ],
-        table: {
-            title: 'Tabla 6.1: Estándares Mínimos de Habitabilidad y Seguridad Edilicia',
-            subtitle: 'Dimensiones reglamentarias para aprobación de planos arquitectónicos',
-            headers: ['Elemento Arquitectónico', 'Dimensión Mínima', 'Altura Libre', 'Iluminación / Vent.', 'Norma Aplicable'],
-            rows: [
-                ['Dormitorio Principal', '9.00 m² (lado 2.70m)', '2.60 m', '15% área de piso', 'SNU-L6 Art. 14'],
-                ['Cocina / Área Servicio', '4.50 m² (lado 1.60m)', '2.40 m', '12% o ducto mecánico', 'SNU-L6 Art. 16'],
-                ['Patio de Iluminación', '3.00 m × 3.00 m', 'A cielo abierto', 'Incrementa +0.5m/piso', 'SNU-L6 Art. 22'],
-                ['Pasillo Uso Público', '1.50 m ancho libre', '2.40 m', 'Señalización fotolum.', 'SNU-L6 Art. 31'],
-                ['Rampa Vehicular', '3.50 m (1 sentido)', '2.20 m libre', 'Pendiente máx. 15%', 'SNU-L6 Art. 45']
-            ]
-        },
-        chart: {
-            title: 'Tiempos Máximos de Respuesta de Permisos (Días Hábiles)',
-            subtitle: 'Compromiso de eficiencia administrativa por categoría de proyecto',
-            type: 'bar',
-            labels: ['Cat. A: Obra Menor', 'Cat. B: Obra Mediana', 'Cat. C: Obra Mayor', 'Cat. D: Gran Escala'],
-            data: [5, 12, 20, 30],
-            colors: ['#10B981', '#0F6E4A', '#D99B26', '#063B27'],
-            note: 'Plazos sujetos a la presentación completa de los requisitos técnicos en la Ventanilla Única de Construcción.'
-        }
+        fullTitle: 'Libro Seis: Equipamiento Urbano y Normas de Edificación',
+        coverImage: '100-PORTADA LIBRO SEIS.png', // <-- Ruta de la portada del Libro 6
+        driveUrl: 'https://drive.google.com/drive/folders/1f31VPHO_7wiXA1v37qdN4yHT721p8nMn?usp=sharing',
+        description: 'Regula los estándares de dotación y cobertura del equipamiento urbano, espacios públicos y las condiciones técnicas de habitabilidad, seguridad y diseño arquitectónico.',
+        contents: [
+            'Estándares normativos y radios de cobertura para Equipamiento Urbano I, Equipamiento Urbano II y Equipamiento Creativo Xolotlán.',
+            'Condiciones mínimas de habitabilidad, iluminación, ventilación natural y alturas libres.',
+            'Criterios de accesibilidad universal, circulaciones verticales, rampas y seguridad contra incendios.',
+            'Lineamientos técnicos para la presentación y revisión de proyectos de edificación.'
+        ]
     }
 ];
 
 let currentBookIndex = 0;
-let currentChartInstance = null;
-let currentModalMatrix = null;
+
+function generateFallbackBookCover(book) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 800;
+    canvas.height = 600;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, 800, 600);
+
+    ctx.fillStyle = '#6D8C89';
+    ctx.fillRect(0, 0, 800, 110);
+
+    ctx.fillStyle = '#D9AD2B';
+    ctx.fillRect(0, 110, 800, 10);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('ALCALDÍA DE MANAGUA', 400, 48);
+    ctx.font = '14px sans-serif';
+    ctx.fillText('DIRECCIÓN ESPECÍFICA DE URBANISMO', 400, 78);
+
+    ctx.fillStyle = '#0D0D0D';
+    ctx.font = 'bold 110px sans-serif';
+    ctx.fillText(book.shortTitle.replace(/\D/g, ''), 400, 245);
+
+    ctx.fillStyle = '#6D8C89';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.fillText(book.shortTitle.toUpperCase(), 400, 295);
+
+    ctx.fillStyle = '#63666D';
+    ctx.font = 'bold 20px sans-serif';
+    const titleClean = book.fullTitle.replace(/^Libro [^:]+:\s*/i, '').toUpperCase();
+    const words = titleClean.split(' ');
+    let line = '';
+    let y = 345;
+    words.forEach(w => {
+        const test = line + w + ' ';
+        if (ctx.measureText(test).width > 640 && line !== '') {
+            ctx.fillText(line.trim(), 400, y);
+            line = w + ' ';
+            y += 28;
+        } else {
+            line = test;
+        }
+    });
+    if (line) ctx.fillText(line.trim(), 400, y);
+
+    ctx.fillStyle = '#0D0D0D';
+    ctx.fillRect(0, 535, 800, 65);
+    ctx.fillStyle = '#F2E205';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('SISTEMA NORMATIVO URBANÍSTICO PARA EL MUNICIPIO DE MANAGUA', 400, 573);
+
+    return canvas.toDataURL('image/jpeg', 0.92);
+}
 
 function renderBookTabs() {
     const tabsContainer = document.getElementById('books-tabs');
+    if (!tabsContainer) return;
     tabsContainer.innerHTML = '';
 
     BOOKS_DATA.forEach((book, idx) => {
@@ -741,8 +549,8 @@ function renderBookTabs() {
         btn.setAttribute('aria-selected', isActive);
         btn.className = `shrink-0 px-4 py-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
             isActive
-                ? 'bg-alma-900 border-alma-900 text-white shadow-md ring-2 ring-gold-400/50'
-                : 'bg-white border-slate-200 text-slate-700 hover:border-alma-600 hover:bg-alma-50/60'
+                ? 'bg-alma-700 border-alma-700 text-white shadow-md ring-2 ring-gold-500/60'
+                : 'bg-white border-alma-700/25 text-alma-950 hover:border-alma-700 hover:bg-alma-50'
         }`;
 
         btn.innerHTML = `
@@ -750,10 +558,10 @@ function renderBookTabs() {
                 <span class="font-display font-extrabold text-xs uppercase tracking-wider ${isActive ? 'text-gold-400' : 'text-alma-700'}">
                     ${book.shortTitle}
                 </span>
-                <span class="w-2 h-2 rounded-full ${isActive ? 'bg-emerald-400' : 'bg-slate-200'}"></span>
+                <span class="w-2 h-2 rounded-full ${isActive ? 'bg-gold-400' : 'bg-alma-100'}"></span>
             </div>
             <div class="font-display font-semibold text-xs leading-snug line-clamp-2">
-                ${book.fullTitle.replace(/^Libro [IVX]+:\s*/, '')}
+                ${book.fullTitle.replace(/^Libro [^:]+:\s*/i, '')}
             </div>
         `;
 
@@ -769,210 +577,53 @@ function renderBookTabs() {
 
 function renderActiveBookContent() {
     const book = BOOKS_DATA[currentBookIndex];
+    if (!book) return;
 
+    document.getElementById('active-book-cover-label').textContent = `PORTADA OFICIAL • ${book.shortTitle.toUpperCase()}`;
     document.getElementById('active-book-badge').textContent = book.shortTitle.toUpperCase();
     document.getElementById('active-book-code').textContent = book.code;
     document.getElementById('active-book-title').textContent = book.fullTitle;
     document.getElementById('active-book-desc').textContent = book.description;
-    document.getElementById('compendium-btn-label').textContent = `Descargar Compendio ${book.shortTitle}`;
 
-    const matricesGrid = document.getElementById('book-matrices-grid');
-    matricesGrid.innerHTML = '';
+    const coverEl = document.getElementById('active-book-cover');
+    coverEl.onerror = () => {
+        coverEl.onerror = null;
+        coverEl.src = generateFallbackBookCover(book);
+    };
+    coverEl.src = book.coverImage ? encodeURI(book.coverImage) : generateFallbackBookCover(book);
 
-    book.matrices.forEach((matrix, mIdx) => {
-        const card = document.createElement('div');
-        card.className = 'p-5 rounded-2xl border border-slate-200/90 bg-slate-50/70 hover:bg-white hover:border-alma-600/50 hover:shadow-card transition-all flex flex-col justify-between gap-4';
+    const contentsEl = document.getElementById('active-book-contents');
+    contentsEl.innerHTML = book.contents.map(item => `
+        <li class="flex items-start gap-2.5">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-alma-700 shrink-0 mt-0.5"></i>
+            <span>${item}</span>
+        </li>
+    `).join('');
 
-        const previewRowsHtml = matrix.rows.slice(0, 2).map(r => `
-            <div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-200/60 last:border-none gap-2">
-                <span class="font-semibold text-slate-800 truncate">${r[0]}</span>
-                <span class="text-alma-800 bg-alma-100/80 px-2 py-0.5 rounded font-medium shrink-0">${r[1]}</span>
-            </div>
-        `).join('');
+    const driveBtn = document.getElementById('active-book-drive-btn');
+    const driveLabel = document.getElementById('active-book-drive-label');
+    const driveNote = document.getElementById('active-book-drive-note');
 
-        card.innerHTML = `
-            <div>
-                <div class="flex items-center justify-between gap-2 mb-2">
-                    <span class="px-2.5 py-0.5 rounded-md bg-alma-900 text-gold-400 font-mono text-[11px] font-bold">
-                        ${matrix.code}
-                    </span>
-                    <span class="text-[11px] font-semibold text-slate-500">
-                        ${matrix.entriesCount}
-                    </span>
-                </div>
-                <h5 class="font-display font-bold text-base text-slate-900 mb-1.5">
-                    ${matrix.title}
-                </h5>
-                <p class="text-xs text-slate-600 leading-relaxed mb-3">
-                    ${matrix.summary}
-                </p>
-                <div class="p-3 rounded-xl bg-white border border-slate-200/70 space-y-0.5">
-                    ${previewRowsHtml}
-                </div>
-            </div>
+    driveLabel.textContent = `Acceder y Descargar ${book.shortTitle} en Drive`;
 
-            <div class="flex items-center justify-between pt-2 border-t border-slate-200/70">
-                <button onclick="openMatrixModal(${currentBookIndex}, ${mIdx})" class="text-xs font-display font-bold text-alma-800 hover:text-alma-600 flex items-center gap-1.5 cursor-pointer">
-                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                    <span>Inspeccionar Matriz</span>
-                </button>
-                <button onclick="downloadMatrixCSV(${currentBookIndex}, ${mIdx})" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-alma-700 text-slate-700 hover:text-alma-900 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer">
-                    <i data-lucide="download" class="w-3.5 h-3.5 text-alma-700"></i>
-                    <span>CSV</span>
-                </button>
-            </div>
-        `;
-        matricesGrid.appendChild(card);
-    });
-
-    document.getElementById('active-table-title').textContent = book.table.title;
-    document.getElementById('active-table-subtitle').textContent = book.table.subtitle;
-    document.getElementById('table-search-input').value = '';
-
-    renderBookTableRows(book.table.headers, book.table.rows);
-    renderBookChart(book.chart);
+    if (book.driveUrl && book.driveUrl.trim() !== '') {
+        driveBtn.href = book.driveUrl;
+        driveBtn.onclick = () => showToast(`Abriendo carpeta oficial de ${book.shortTitle} en Google Drive...`);
+        driveBtn.classList.remove('opacity-65');
+        driveNote.textContent = 'Abre la carpeta oficial en Google Drive en una pestaña nueva.';
+    } else {
+        driveBtn.href = '#libros-matrices';
+        driveBtn.onclick = (e) => {
+            e.preventDefault();
+            showToast(`Enlace de Google Drive para ${book.shortTitle} pendiente de configurar.`);
+        };
+        driveBtn.classList.add('opacity-65');
+        driveNote.textContent = 'Enlace de Google Drive pendiente de vincular.';
+    }
 
     if (window.lucide) {
         lucide.createIcons();
     }
-}
-
-function renderBookTableRows(headers, rows) {
-    const thead = document.getElementById('book-table-head');
-    const tbody = document.getElementById('book-table-body');
-
-    thead.innerHTML = `
-        <tr>
-            ${headers.map(h => `<th class="py-3.5 px-4 font-semibold whitespace-nowrap">${h}</th>`).join('')}
-        </tr>
-    `;
-
-    if (rows.length === 0) {
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="${headers.length}" class="py-8 text-center text-slate-400 text-xs">
-                    No se encontraron registros que coincidan con el filtro.
-                </td>
-            </tr>
-        `;
-        return;
-    }
-
-    tbody.innerHTML = rows.map(row => `
-        <tr class="hover:bg-alma-50/70 transition-colors">
-            ${row.map((cell, cIdx) => `
-                <td class="py-3 px-4 whitespace-nowrap ${cIdx === 0 ? 'font-mono font-bold text-alma-800 text-xs' : 'text-xs sm:text-sm'}">
-                    ${cell}
-                </td>
-            `).join('')}
-        </tr>
-    `).join('');
-}
-
-function renderBookChart(chartData) {
-    document.getElementById('active-chart-title').textContent = chartData.title;
-    document.getElementById('active-chart-subtitle').textContent = chartData.subtitle;
-    document.getElementById('active-chart-note').innerHTML = `
-        <i data-lucide="info" class="w-4 h-4 text-alma-700 shrink-0 mt-0.5"></i>
-        <span>${chartData.note}</span>
-    `;
-
-    const ctx = document.getElementById('bookStatsChart').getContext('2d');
-
-    if (currentChartInstance) {
-        currentChartInstance.destroy();
-    }
-
-    const isDoughnut = chartData.type === 'doughnut';
-
-    currentChartInstance = new Chart(ctx, {
-        type: chartData.type,
-        data: {
-            labels: chartData.labels,
-            datasets: [{
-                label: chartData.title,
-                data: chartData.data,
-                backgroundColor: chartData.colors,
-                borderColor: isDoughnut ? '#FFFFFF' : chartData.colors,
-                borderWidth: isDoughnut ? 3 : 0,
-                borderRadius: isDoughnut ? 0 : 8,
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    display: isDoughnut,
-                    position: 'bottom',
-                    labels: {
-                        boxWidth: 12,
-                        padding: 14,
-                        font: { family: 'Inter', size: 11 }
-                    }
-                },
-                tooltip: {
-                    backgroundColor: '#042619',
-                    titleFont: { family: 'Plus Jakarta Sans', size: 12 },
-                    bodyFont: { family: 'Inter', size: 12 },
-                    padding: 10,
-                    cornerRadius: 10
-                }
-            },
-            scales: isDoughnut ? {} : {
-                y: {
-                    beginAtZero: true,
-                    grid: { color: 'rgba(15, 23, 42, 0.06)' },
-                    ticks: { font: { family: 'Inter', size: 11 }, color: '#475569' }
-                },
-                x: {
-                    grid: { display: false },
-                    ticks: { font: { family: 'Inter', size: 10 }, color: '#475569' }
-                }
-            }
-        }
-    });
-}
-
-function openMatrixModal(bookIdx, matrixIdx) {
-    const book = BOOKS_DATA[bookIdx];
-    const matrix = book.matrices[matrixIdx];
-    currentModalMatrix = { bookIdx, matrixIdx };
-
-    document.getElementById('matrix-modal-title').textContent = `${matrix.code} — ${matrix.title}`;
-
-    const rowsHtml = matrix.rows.map(r => `
-        <tr class="border-b border-slate-100 hover:bg-alma-50/50">
-            ${r.map((col, i) => `<td class="p-3 ${i === 0 ? 'font-bold text-alma-900 bg-slate-50/70' : ''}">${col}</td>`).join('')}
-        </tr>
-    `).join('');
-
-    document.getElementById('matrix-modal-body').innerHTML = `
-        <p class="text-slate-600 leading-relaxed">${matrix.summary}</p>
-        <div class="overflow-x-auto rounded-xl border border-slate-200">
-            <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                <thead class="bg-alma-950 text-white font-display text-xs uppercase">
-                    <tr>
-                        <th class="p-3">Categoría / Parámetro</th>
-                        <th class="p-3">Disposición 1</th>
-                        <th class="p-3">Disposición 2</th>
-                        <th class="p-3">Observación Técnica</th>
-                    </tr>
-                </thead>
-                <tbody>${rowsHtml}</tbody>
-            </table>
-        </div>
-    `;
-
-    const modal = document.getElementById('matrix-modal');
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-}
-
-function closeMatrixModal() {
-    const modal = document.getElementById('matrix-modal');
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
 }
 
 function triggerTextDownload(filename, content, mimeType = 'text/csv;charset=utf-8;') {
@@ -985,83 +636,6 @@ function triggerTextDownload(filename, content, mimeType = 'text/csv;charset=utf
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-}
-
-function downloadMatrixCSV(bookIdx, matrixIdx) {
-    const book = BOOKS_DATA[bookIdx];
-    const matrix = book.matrices[matrixIdx];
-    const csvLines = [
-        `"ALCALDÍA DE MANAGUA - DIRECCIÓN ESPECÍFICA DE URBANISMO"`,
-        `"${book.fullTitle}"`,
-        `"${matrix.code} - ${matrix.title}"`,
-        '',
-        '"Categoría","Disposición 1","Disposición 2","Observación Técnica"',
-        ...matrix.rows.map(r => r.map(c => `"${c}"`).join(','))
-    ];
-    const filename = `${matrix.code}_Matriz_Normativa.csv`;
-    triggerTextDownload(filename, csvLines.join('\n'));
-    showToast(`Matriz descargada: ${filename}`);
-}
-
-function downloadActiveTableCSV() {
-    const book = BOOKS_DATA[currentBookIndex];
-    const csvLines = [
-        `"ALCALDÍA DE MANAGUA - SISTEMA NORMATIVO URBANÍSTICO"`,
-        `"${book.fullTitle}"`,
-        `"${book.table.title}"`,
-        '',
-        book.table.headers.map(h => `"${h}"`).join(','),
-        ...book.table.rows.map(r => r.map(c => `"${c}"`).join(','))
-    ];
-    const filename = `${book.code}_Tabla_Tecnica.csv`;
-    triggerTextDownload(filename, csvLines.join('\n'));
-    showToast(`Tabla técnica descargada: ${filename}`);
-}
-
-function downloadActiveChartImage() {
-    if (!currentChartInstance) return;
-    const book = BOOKS_DATA[currentBookIndex];
-    const link = document.createElement('a');
-    link.href = currentChartInstance.toBase64Image('image/png', 1);
-    link.download = `${book.code}_Grafico_Estadistico.png`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    showToast(`Gráfico guardado: ${book.code}_Grafico_Estadistico.png`);
-}
-
-function downloadActiveBookCompendium() {
-    const book = BOOKS_DATA[currentBookIndex];
-    let report = `====================================================================\n`;
-    report += `ALCALDÍA DE MANAGUA — DIRECCIÓN ESPECÍFICA DE URBANISMO\n`;
-    report += `SISTEMA NORMATIVO URBANÍSTICO (SNU)\n`;
-    report += `====================================================================\n\n`;
-    report += `${book.fullTitle.toUpperCase()}\n`;
-    report += `Código: ${book.code}\n`;
-    report += `Descripción: ${book.description}\n\n`;
-
-    report += `--- 1. MATRICES NORMATIVAS ---\n`;
-    book.matrices.forEach(m => {
-        report += `\n[${m.code}] ${m.title}\n${m.summary}\n`;
-        m.rows.forEach(r => {
-            report += `  • ${r.join(' | ')}\n`;
-        });
-    });
-
-    report += `\n--- 2. ${book.table.title.toUpperCase()} ---\n`;
-    report += `${book.table.headers.join(' | ')}\n`;
-    book.table.rows.forEach(r => {
-        report += `  ${r.join(' | ')}\n`;
-    });
-
-    report += `\n--- 3. INDICADORES DEL GRÁFICO (${book.chart.title}) ---\n`;
-    book.chart.labels.forEach((lbl, idx) => {
-        report += `  • ${lbl}: ${book.chart.data[idx]}\n`;
-    });
-
-    const filename = `Compendio_${book.code}.txt`;
-    triggerTextDownload(filename, report, 'text/plain;charset=utf-8;');
-    showToast(`Compendio técnico descargado: ${filename}`);
 }
 
 function showToast(message) {
@@ -1141,35 +715,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.target.id === 'map-lightbox-modal') closeMapLightbox();
     });
 
-    document.getElementById('close-matrix-modal').addEventListener('click', closeMatrixModal);
-    document.getElementById('matrix-modal-download').addEventListener('click', () => {
-        if (currentModalMatrix) {
-            downloadMatrixCSV(currentModalMatrix.bookIdx, currentModalMatrix.matrixIdx);
-        }
-    });
-    document.getElementById('matrix-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'matrix-modal') closeMatrixModal();
-    });
-
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             closeMapLightbox();
-            closeMatrixModal();
         }
     });
-
-    document.getElementById('table-search-input').addEventListener('input', (e) => {
-        const query = e.target.value.toLowerCase().trim();
-        const book = BOOKS_DATA[currentBookIndex];
-        const filteredRows = book.table.rows.filter(row =>
-            row.some(cell => cell.toLowerCase().includes(query))
-        );
-        renderBookTableRows(book.table.headers, filteredRows);
-    });
-
-    document.getElementById('download-table-btn').addEventListener('click', downloadActiveTableCSV);
-    document.getElementById('download-chart-btn').addEventListener('click', downloadActiveChartImage);
-    document.getElementById('download-book-compendium-btn').addEventListener('click', downloadActiveBookCompendium);
 
     const snuBtn = document.getElementById('download-snu-btn');
     if (snuBtn) {
